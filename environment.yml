@@ -1,0 +1,19 @@
+name: lim-cuz-airline
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pandas>=2.0.0
+  - numpy>=1.24.0
+  - scipy>=1.10.0
+  - statsmodels>=0.14.0
+  - matplotlib>=3.7.0
+  - seaborn>=0.12.0
+  - openpyxl>=3.1.0
+  - jupyter>=1.0.0
+  - nbformat>=5.9.0
+  - pip
+  - pip:
+    - fast-flights>=0.1.0
+    - streamlit>=1.30.0

@@ -1,0 +1,85 @@
+{
+  "data": {
+    "n_rows": 271,
+    "n_direct": 235,
+    "flight_dates": [
+      "2026-04-23",
+      "2026-04-30",
+      "2026-05-07",
+      "2026-05-14",
+      "2026-05-16",
+      "2026-05-21",
+      "2026-05-28"
+    ],
+    "airlines": {
+      "LATAM": 153,
+      "Sky Airline": 57,
+      "JetSMART": 52,
+      "Avianca": 7,
+      "Boliviana de Aviación": 2
+    },
+    "direct_by_airline": {
+      "LATAM": 126,
+      "Sky Airline": 57,
+      "JetSMART": 52
+    }
+  },
+  "s_curve": {
+    "alpha_lsq_main": 1.656,
+    "alpha_mle": 1.6076,
+    "alpha_ols_logratio": 1.5131,
+    "bootstrap_mean": 1.66,
+    "bootstrap_se": 0.0857,
+    "bootstrap_ci_95": [
+      1.4947,
+      1.837
+    ],
+    "r2_in_sample": 0.9982,
+    "loglik": -1.0949,
+    "n_obs": 4,
+    "method_main": "LSQ on DGAC-MTC 2012 shares; multinomial bootstrap N_pax=1000, B=2000"
+  },
+  "hub_premium": {
+    "method_main": "OLS log(price) ~ LATAM + date FE; HC3 robust SE",
+    "coef_main": 0.3658,
+    "se_main": 0.0279,
+    "premium_pct_main": 44.17,
+    "ci_95_pct": [
+      36.51,
+      52.26
+    ],
+    "r2_main": 0.46,
+    "n_obs": 235,
+    "sensitivity": {
+      "with_hour_control_pct": 44.06,
+      "pooled_mean_ratio_pct": 47.04,
+      "median_ratio_pct": 29.16,
+      "within_date_avg_pct": 34.42
+    }
+  },
+  "hhi": {
+    "freq_2026_direct": 3953.0,
+    "pax_2026_direct": 5004.0,
+    "freq_2026_all_flights": 4005.0,
+    "freq_2012": 3150.0,
+    "pax_2012": 4080.0
+  },
+  "counterfactuals": {
+    "sim1_latam_minus3": {
+      "hhi_freq_baseline": 3953.0,
+      "hhi_freq_after": 3917.0,
+      "delta_freq": -36.0,
+      "hhi_pax_baseline": 5004.0,
+      "hhi_pax_after": 4916.0,
+      "delta_pax": -88.0
+    },
+    "sim2_new_lcc_10pct": {
+      "hhi_freq_baseline": 3953.0,
+      "hhi_freq_after": 3302.0,
+      "delta_freq": -651.0,
+      "hhi_pax_baseline": 5004.0,
+      "hhi_pax_after": 4568.0,
+      "delta_pax": -436.0
+    }
+  }
+}

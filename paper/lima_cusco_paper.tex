@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- packages ---------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage[round, authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{listings}
+
+\graphicspath{{../output/figuras/}}
+\setlength{\parskip}{0.4em}
+
+\title{\textbf{Frequency Competition and Market Structure on the\\
+Lima--Cusco Route: Evidence from 2012 and 2026}}
+\author{Carlo Vilches Cevallos\thanks{Universitat de Barcelona. Email: \href{mailto:cvilchce15@alumnes.ub.edu}{cvilchce15@alumnes.ub.edu}. Replication materials, code and corrected dataset
+are available at \url{https://github.com/cmvdata/airline-competition-lima-cusco}.}}
+\date{April 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\begin{abstract}
+\noindent
+This paper studies competition on the Lima--Cusco corridor --- Peru's most important
+domestic air market --- before and after the wave of carrier exits between 2019 and 2023.
+Using a panel of 271 search-result observations across seven departure dates in April--May 2026,
+combined with calibrated 2012 DGAC-MTC shares, I estimate the Tretheway--Oum S-Curve exponent at
+$\alpha = 1.66$ (95\,\% bootstrap CI $[1.50,\,1.84]$), implying that frequency dominance is
+non-linear but well within the established 1.3--1.7 industry range. The 2026
+frequency-based Herfindahl-Hirschman Index for direct flights is $3{,}953$, well above
+the U.S. DOJ/FTC \emph{highly concentrated} threshold of $2{,}500$. Conditional on date fixed
+effects, LATAM charges a $+44\,\%$ premium over JetSMART and Sky Airline (HC3 SE: $2.9$ pp),
+sizable relative to Borenstein's classical 5--15\,\% range and consistent with the
+inelastic, tourist-driven nature of the route. A counterfactual entry of a new low-cost
+carrier with a 10\,\% frequency share would lower the frequency-based HHI by $\sim 650$
+points but leave the market in the highly-concentrated zone. The findings suggest that
+frequency dominance constitutes a structural barrier that LCC entry has eroded but not
+broken.
+\par\medskip\noindent\textit{JEL classification:} L11, L13, L93, R41.\\
+\textit{Keywords:} airline competition, S-Curve, hub premium, HHI, market structure.
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+The Lima--Cusco air corridor connects Peru's capital to its leading tourist destination.
+Between 2019 and 2023 four domestic carriers (LC Per\'u, Peruvian Airlines, Viva Air,
+Star Per\'u) ceased operations. The market that emerged is a textbook case for studying
+\emph{frequency dominance} as a barrier to entry: a legacy carrier (LATAM) with a dense
+schedule competes against two regional low-cost carriers (JetSMART, Sky Airline) that
+offer much lower fares but a smaller daily presence.
+
+The paper asks a single question: \emph{does frequency dominance create a structural barrier
+to entry that protects LATAM's price-setting power even after LCC entry?} I answer with
+three pieces of evidence built on a corrected scrape of Skyscanner and Google~Flights:
+(i) a Tretheway--Oum S-Curve estimate of how frequency share maps to passenger share;
+(ii) an OLS hub-premium estimate with date fixed effects; and (iii) two policy-relevant
+counterfactuals --- a LATAM capacity reduction and a hypothetical new LCC entrant.
+
+\paragraph{Contribution.} Two contributions stand out. First, the paper documents a
+$+44\,\%$ LATAM hub premium that is substantially higher than the canonical
+5--15\,\% range from \citet{borenstein1989}; I argue this reflects tourist demand
+elasticity rather than a clean Borenstein-style hub effect. Second, the
+counterfactual exercises show that an LCC entrant comparable in size to JetSMART's
+launch would not by itself drag the market below the highly-concentrated threshold
+--- the structural concentration of the route is more durable than incumbency
+shocks alone can erode.
+
+% ============================================================
+\section{Institutional setting}
+The LIM--CUZ city pair is short-haul (around 75--90 minutes block time), with no rail
+or road substitute that competes on travel time. Demand is dominated by tourism: a
+large, time-flexible international leisure flow combined with seasonal religious and
+trekking traffic. Supply is constrained on the Cusco end by airport slot capacity
+and high-altitude operating restrictions, which materially limit which fleets can
+serve the route.
+
+The 2019--2023 carrier exits compressed the supply side from four credible domestic
+incumbents to one (LATAM), accompanied by progressive entry of two regional LCCs
+(JetSMART in 2019, Sky Airline in 2021). By 2026 the route is served by three
+direct-flight carriers (LATAM, JetSMART, Sky Airline) plus two stopover competitors
+(Avianca, Boliviana de Aviaci\'on). Aggregate weekly direct frequency on the route is
+roughly an order of magnitude lower than the comparable U.S. or European city pairs
+typically used to calibrate frequency-competition models, which makes LCC entry
+mechanically harder: every additional rotation moves frequency shares by several
+percentage points.
+
+% ============================================================
+\section{Data}\label{sec:data}
+\subsection{Sources and panel}
+The 2026 panel was scraped on 16 April 2026 from two complementary sources:
+Skyscanner via the Apify API (223 rows) and Google Flights via the open-source
+\texttt{fast-flights} library (48 rows). The panel covers 7 departure dates between
+2026-04-23 and 2026-05-28 and 5 carriers: LATAM, JetSMART, Sky Airline (direct),
+Avianca and Boliviana de Aviaci\'on (stopover). Prices are converted to USD upstream;
+all 271 records are stored in \texttt{data/vuelos\_lim\_cuz.csv}.
+
+The 2012 baseline is calibrated from the public DGAC-MTC presentation: four
+carriers --- LAN Peru (frequency share $0.45$, passenger share $0.58$),
+TACA Peru ($0.25$/$0.22$), Star Peru ($0.20$/$0.14$) and Peruvian Airlines
+($0.10$/$0.06$). These are aggregate shares, not micro-data, and we therefore
+treat the resulting $\alpha$ estimate as a calibrated industry-norm reference,
+not as a fresh structural parameter.
+
+\subsection{Data corrections applied}\label{subsec:corrections}
+The dataset shipped two real defects, both fixed in the version used here.
+
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{48 LATAM rows from \texttt{google\_flights} had a corrupted
+\texttt{fecha\_vuelo}.} The scraping pipeline overwrote the date column with the first
+ten characters of the salida-time string (e.g.\ \texttt{"5:15 AM on"}). The recovery
+parses the full \texttt{salida} field (which retains weekday and month abbreviations,
+e.g.\ \texttt{"5:15 AM on Thu, Apr 23"}) and reconstructs an ISO date.
+All 48 rows resolve to dates inside the original 7-date panel. Total row count
+(271) is preserved.
+\item \textbf{Encoding of "Boliviana de Aviaci\'on" was Latin-1.} The original
+\texttt{\'o} byte was stored as \texttt{0xF3} rather than the UTF-8 sequence
+\texttt{0xC3 0xB3}. The corrected CSV is encoded \texttt{utf-8-sig}.
+\end{enumerate}
+
+One residual limitation we do \emph{not} fix is that the search-collection date equals
+the flight date for every row (\texttt{days\_advance}~$=0$). This is a true property of
+the data and not a corruption. It means the headline hub premium reflects \emph{same-day
+search} pricing, not a mix of advance and last-minute booking classes.
+
+\subsection{Descriptives}
+Table~\ref{tab:desc} summarises the 2026 panel restricted to direct flights. LATAM is
+the dominant carrier in both frequency (53.6\,\%) and average fare (\$86.94),
+with JetSMART and Sky Airline pricing at 30--35\,\% below LATAM despite carrying
+roughly the same number of direct frequencies between them.
+
+\begin{table}[H]
+\centering
+\caption{Direct-flight panel: frequency and fares by airline (2026).}
+\label{tab:desc}
+\begin{tabular}{lrrrr}
+\toprule
+Airline & N flights & Freq.\ share & Mean fare (USD) & Median fare (USD) \\
+\midrule
+LATAM       & 126 & 53.6\,\% & 86.94 & 74.91 \\
+Sky Airline & 57  & 24.3\,\% & 57.60 & 56.47 \\
+JetSMART    & 52  & 22.1\,\% & 60.80 & 60.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{01_market_structure_2026}
+\caption{LIM--CUZ market structure 2026 (direct flights). Left: frequency share by
+carrier. Right: mean one-way fare by carrier in USD.}
+\label{fig:struct}
+\end{figure}
+
+% ============================================================
+\section{Methodology}\label{sec:method}
+
+\subsection{S-Curve}
+The Tretheway--Oum S-Curve maps frequency shares to passenger shares,
+\begin{equation}
+s_i \;=\; \frac{f_i^{\alpha}}{\sum_j f_j^{\alpha}}, \qquad \alpha \geq 1,
+\label{eq:scurve}
+\end{equation}
+where $\alpha=1$ implies linear (no frequency premium) and $\alpha>1$ implies
+frequency dominance. The headline estimator is non-linear least squares,
+\begin{equation}
+\hat{\alpha}^{\text{LSQ}} \;=\; \arg\min_{\alpha\in[0.5,5]} \sum_i
+\bigl(s_i - f_i^{\alpha}/\textstyle\sum_j f_j^{\alpha}\bigr)^{2},
+\end{equation}
+fitted on the 2012 calibrated panel. We report 95\,\% bootstrap CIs by drawing
+$B=2{,}000$ multinomial passenger-vector resamples with $N=1{,}000$ and refitting
+$\alpha$ on each draw. As sensitivity we also report the multinomial-likelihood
+point estimate
+$\hat\alpha^{\text{MLE}}=\arg\max_\alpha \sum_i s_i\log[f_i^\alpha/\sum_j f_j^\alpha]$
+and the log-ratio OLS slope $\hat\alpha^{\text{OLS}}$ from regressing
+$\log(s_i/s_N)$ on $\log(f_i/f_N)$.
+
+\subsection{Hub premium}
+The headline price specification is
+\begin{equation}
+\log p_{i,d} \;=\; \beta_0 \;+\; \beta_1 \cdot \mathbb{1}\{\text{carrier}_i = \text{LATAM}\}
+              \;+\; \sum_{d} \delta_d \cdot \mathbb{1}\{\text{date}=d\} \;+\; \varepsilon_{i,d},
+\label{eq:premium}
+\end{equation}
+estimated by OLS with HC3 robust standard errors. The implied premium is
+$\exp(\hat\beta_1)-1$. Specification (\ref{eq:premium}) absorbs day-of-week and
+pre-holiday variation through the date fixed effects but cannot, by construction,
+identify the within-carrier fare-class mix or advance-booking gradient (because
+\texttt{days\_advance}~$=0$ everywhere).
+
+\subsection{HHI and counterfactuals}
+The Herfindahl-Hirschman Index on direct flights is
+$\text{HHI} = \sum_i (s_i \cdot 100)^2$, applied either to observed frequency
+shares or to S-Curve--implied passenger shares using $\hat\alpha$. The two
+counterfactuals are:
+(i) \emph{Sim 1} --- LATAM reduces three weekly direct frequencies, holding
+JetSMART and Sky Airline fixed; (ii) \emph{Sim 2} --- a new LCC enters with a
+10\,\% frequency share, with incumbents scaled down proportionally to preserve
+unit total share.
+
+% ============================================================
+\section{Results}\label{sec:results}
+
+\subsection{S-Curve}
+Table~\ref{tab:alpha} reports the four $\alpha$ estimators. The headline LSQ point
+estimate is $\hat\alpha = 1.656$ with bootstrap 95\,\% CI $[1.495,\,1.837]$. The
+in-sample $R^2$ is essentially $1$ because the four-airline 2012 panel has only
+three degrees of freedom, but the bootstrap CI is informative: it excludes
+$\alpha = 1$ at the conventional level, supporting non-linear frequency
+dominance. The MLE and log-ratio OLS estimates ($1.608$ and $1.513$) are within
+the CI, reinforcing the headline conclusion.
+
+The bootstrap CI quantifies sampling variability under the calibrated 2012
+four-airline panel but does not address the fundamental identification limitation:
+$\hat\alpha$ is identified from aggregate shares of four carriers, not from
+micro-data. The estimate should be interpreted as a calibrated industry-norm
+reference of order of magnitude, not as a fresh structural parameter.
+
+\begin{table}[H]
+\centering
+\caption{S-Curve $\alpha$ estimates (2012 DGAC-MTC panel, $N=4$).}
+\label{tab:alpha}
+\begin{tabular}{lcl}
+\toprule
+Method & $\hat{\alpha}$ & Notes \\
+\midrule
+LSQ (headline)        & 1.656 & $R^2 = 1.000$; bootstrap mean $1.660$, SE $0.087$ \\
+Bootstrap 95\,\% CI   & --     & $[1.495,\;1.837]$, $B=2{,}000$, $N_{\text{pax}}=1{,}000$ \\
+MLE multinomial       & 1.608 & sensitivity \\
+log-ratio OLS         & 1.513 & sensitivity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{04_scurve_fit}
+\caption{S-Curve at $\hat{\alpha}=1.656$. Left: theoretical mapping at $\alpha\in\{1.0,1.66,2.5\}$
+on a duopoly grid. Right: each 2026 LIM--CUZ carrier plotted at its observed frequency share
+and S-Curve-implied passenger share.}
+\label{fig:scurve}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{05_alpha_bootstrap}
+\caption{Bootstrap distribution of $\hat\alpha^{\text{LSQ}}$ ($B=2{,}000$).}
+\label{fig:boot}
+\end{figure}
+
+\subsection{Concentration}
+Frequency-based HHI on direct flights is $3{,}953$ in 2026, well above
+the $3{,}150$ figure that the four-carrier 2012 baseline implies (Table~\ref{tab:hhi}).
+Both years sit above the $2{,}500$ DOJ/FTC \emph{highly concentrated} threshold; the
+2026 value is \emph{higher} than 2012 because the carrier-exit shock left LATAM with
+a larger residual share than it had as LAN Peru. Including stopover product
+(Avianca, Boliviana) raises the 2026 freq-based HHI to $4{,}005$, so the conclusion
+is robust to specification.
+
+\begin{table}[H]
+\centering
+\caption{Herfindahl-Hirschman Index --- Lima-Cusco market.}
+\label{tab:hhi}
+\begin{tabular}{lcc}
+\toprule
+& 2012 (DGAC-MTC) & 2026 (this paper) \\
+\midrule
+HHI frequency (direct) & 3{,}150 & 3{,}953 \\
+HHI passenger (S-Curve, $\hat\alpha$=1.656) & 4{,}080 & 5{,}004 \\
+HHI frequency (all flights) & --- & 4{,}005 \\
+\midrule
+DOJ/FTC threshold (highly concentrated) & \multicolumn{2}{c}{2{,}500} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{03_hhi_2012_vs_2026}
+\caption{HHI 2012 vs.\ 2026 (frequency- and passenger-based). Passenger HHI uses the
+S-Curve implied shares with $\hat\alpha = 1.656$.}
+\label{fig:hhi}
+\end{figure}
+
+\subsection{Hub premium}
+Table~\ref{tab:premium} reports the headline OLS estimate alongside three
+sensitivity definitions. The headline coefficient is $\hat\beta_1 = 0.366$
+(HC3 SE $0.028$), implying a LATAM premium of $+44.2\,\%$ with 95\,\% CI
+$[36.5\,\%,\;52.3\,\%]$. The pooled mean ratio ($+47.0\,\%$) is close;
+the median ratio ($+29.2\,\%$) is lower because LATAM's distribution is right-skewed.
+Adding hour-of-day to the regression barely moves the coefficient ($+44.1\,\%$).
+
+\begin{table}[H]
+\centering
+\caption{LATAM hub premium relative to JetSMART and Sky Airline.}
+\label{tab:premium}
+\begin{tabularx}{\linewidth}{Xrr}
+\toprule
+Definition & Premium & Notes \\
+\midrule
+OLS $\log p$ on LATAM dummy + date FE \emph{(headline)} & $+44.2\,\%$ & HC3 SE $\to$ CI $[36.5\,\%, 52.3\,\%]$, $N{=}235$, $R^2{=}0.46$ \\
++ hour-of-day control & $+44.1\,\%$ & no movement \\
++ source dummy        & $+39.4\,\%$ & coef $0.332$, source dummy $0.103$ (SE $0.046$) \\
+Pooled mean ratio (LATAM/LCC) & $+47.0\,\%$ & sensitivity \\
+Median ratio (LATAM/LCC) & $+29.2\,\%$ & sensitivity \\
+Within-date average premium & $+34.4\,\%$ & sensitivity \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{06_hub_premium}
+\caption{Left: fare distribution by airline (direct, 2026). Right: within-date
+LATAM/LCC premium across the seven departure dates.}
+\label{fig:premium}
+\end{figure}
+
+\paragraph{Discussion of magnitude.} A $44\,\%$ premium is well above the
+classical 5--15\,\% Borenstein range. Three explanations apply jointly: the route is
+predominantly tourist demand with low elasticity; same-day search collection
+likely overweights LATAM's flexible-fare classes relative to advance-purchase fares
+(the data limitation discussed in Section~\ref{subsec:corrections}); and LATAM's
+distribution capacity (corporate channels, loyalty programme, FFP redemption)
+is materially deeper than the LCCs' direct-only sales channel. Note that
+Borenstein's range applies to U.S. hub-spoke routing premia, not to point-to-point
+frequency-dominance premia on a single corridor; the numerical comparison is
+indicative rather than strict.
+
+\subsection{Robustness: source-of-data effects on prices}\label{subsec:source}
+Because LATAM-direct fares are observed in two sources (Skyscanner, $n=78$;
+Google~Flights, $n=48$), we test whether the headline premium is driven by a
+source mix. A Welch two-sample $t$-test of LATAM-direct fares between the two
+sources gives a difference in means of $-\$6.25$ (Skyscanner mean $\$84.56$,
+Google~Flights mean $\$90.81$), $t = -1.14$, $p = 0.257$. At the aggregate level,
+source-of-data effects on price are not statistically significant.
+
+A more demanding test adds a source dummy to the headline OLS specification of
+equation~(\ref{eq:premium}). The LATAM coefficient falls from $\hat\beta_1 = 0.366$
+to $\hat\beta_1 = 0.332$ --- an implied premium of $+39.4\,\%$ instead of
+$+44.2\,\%$ --- and the source dummy itself enters with coefficient $0.103$
+(HC3 SE $0.046$). The two effects are partially confounded: Google~Flights tends
+to report somewhat higher LATAM fares than Skyscanner conditional on date. The
+conservative reading is that the LATAM premium lies in the $+39$ to $+44\,\%$
+range; this does not change the qualitative conclusion, which is that the
+premium is well above Borenstein's canonical 5--15\,\% range. The source dummy
+is identified from two of the seven panel dates (2026-04-23 and 2026-05-07),
+where Google~Flights overlaps with Skyscanner; the remaining five dates are
+Skyscanner-only and contribute no information to the source coefficient.
+
+\subsection{Concentration scenarios}
+These exercises are concentration-accounting scenarios, not structural
+counterfactuals: they recompute HHI under exogenous share adjustments,
+without re-solving for a new market equilibrium after the shock.
+
+Table~\ref{tab:cf} reports the two scenarios. \emph{Sim 1} (LATAM cuts three weekly
+frequencies) barely moves either HHI: the freq-based index drops by $36$ points
+and the passenger-based by $88$. \emph{Sim 2} (a new LCC at 10\,\% frequency
+share) is materially larger --- a $651$-point freq-based drop and a $436$-point
+passenger-based drop --- but the market remains highly concentrated by
+both measures.
+
+\begin{table}[H]
+\centering
+\caption{Counterfactual scenarios (LIM--CUZ 2026 baseline).}
+\label{tab:cf}
+\begin{tabularx}{\linewidth}{Xcc cc}
+\toprule
+& \multicolumn{2}{c}{HHI frequency} & \multicolumn{2}{c}{HHI passenger} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Scenario & after & $\Delta$ & after & $\Delta$ \\
+\midrule
+Baseline 2026 & 3{,}953 & --- & 5{,}004 & --- \\
+Sim 1: LATAM $-3$ frequencies & 3{,}917 & $-36$ & 4{,}916 & $-88$ \\
+Sim 2: new LCC at $10\,\%$ share & 3{,}302 & $-651$ & 4{,}568 & $-436$ \\
+\midrule
+DOJ/FTC threshold (highly concentrated) & \multicolumn{4}{c}{2{,}500} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{07_counterfactual_entry}
+\caption{HHI sensitivity to new LCC entry. The market never crosses below
+the 2{,}500 highly-concentrated threshold within the plotted range, even on
+the freq-based index.}
+\label{fig:entry}
+\end{figure}
+
+% ============================================================
+\section{Discussion and policy implications}
+The S-Curve estimate, the elevated HHI and the $44\,\%$ hub premium together
+support the diagnosis that frequency dominance is a structural barrier on
+the LIM--CUZ corridor. The counterfactuals make the policy-relevant
+quantitative point: an LCC entrant comparable in size to JetSMART's launch
+would not by itself drag the market below the highly-concentrated zone;
+crossing that line would require either a substantially larger entrant
+or a structural change in the demand-side parameter $\alpha$ (e.g.\ via
+interline agreements or loyalty-program reform).
+
+The findings have three actionable implications. First, for the Peruvian
+competition authority, the route warrants ongoing monitoring under the
+$2{,}500$ HHI standard; merger-style scrutiny of any LATAM capacity
+shock should not be relaxed merely because LCCs have entered.
+Second, for prospective entrants, the size required to materially shift
+the equilibrium is larger than typical first-year LCC capacity --- closer
+to a doubled JetSMART. Third, for tourism policymakers concerned about
+corridor pricing, the durable hub premium suggests that demand-side
+interventions (volume contracts, route subsidies for new entrants) may
+be more effective than incremental capacity shocks.
+
+% ============================================================
+\section{Limitations}
+Four limitations bound the interpretation of the results. (i) \emph{No
+advance-booking control}: \texttt{days\_advance}~$=0$ across the entire 2026
+panel, so the hub premium reflects same-day search pricing rather than a
+clean fare-class mix. (ii) \emph{Short panel}: 7 departure dates over six
+weeks identify date fixed effects but not seasonal cycles. (iii) \emph{2012
+baseline is calibrated, not micro-data}: the four shares come from the
+public DGAC-MTC presentation and the resulting $\hat\alpha$ should be
+interpreted as a calibrated industry-norm reference. (iv) \emph{Stopover
+product asymmetric}: Avianca and Boliviana de Aviaci\'on serve LIM--CUZ
+only via stopover; their inclusion shifts the freq-HHI by $\sim$60 points
+but does not change qualitative conclusions.
+
+% ============================================================
+\section{Conclusions}
+The Lima--Cusco market in 2026 is more concentrated, both on frequency and on
+implied passenger shares, than it was in 2012, despite the entry of two LCCs.
+The S-Curve exponent estimated from the calibrated 2012 panel ($\hat\alpha=1.66$
+with bootstrap CI $[1.50,\,1.84]$) sits in the canonical industry range. LATAM
+charges a $+44\,\%$ premium over the two LCCs after absorbing date fixed
+effects --- considerably above Borenstein's classical hub-premium range.
+A counterfactual entrant comparable to JetSMART's first-year capacity would
+not by itself dissolve the highly-concentrated label. The headline takeaway
+for policy is that frequency dominance functions as a durable structural
+barrier on this corridor; LCC entry has eroded but not broken it.
+
+% ============================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
